@@ -25,7 +25,8 @@ type stepWaitGuestAddress struct {
 	CommunicatorType string
 	NetBridge        string
 
-	timeout time.Duration
+	ssh_timeout   time.Duration
+	winrm_timeout time.Duration
 }
 
 func (s *stepWaitGuestAddress) Run(ctx context.Context, state multistep.StateBag) multistep.StepAction {
@@ -40,8 +41,18 @@ func (s *stepWaitGuestAddress) Run(ctx context.Context, state multistep.StateBag
 		return multistep.ActionContinue
 	}
 
+	var timeout time.Duration
+	switch s.CommunicatorType {
+	case "ssh":
+		timeout = s.ssh_timeout
+	case "winrm":
+		timeout = s.winrm_timeout
+	default:
+		timeout = 5 * time.Minute
+	}
+
 	qmpMonitor := state.Get("qmp_monitor").(*qmp.SocketMonitor)
-	ctx, cancel := context.WithTimeout(ctx, s.timeout)
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
 	ui.Say(fmt.Sprintf("Waiting for the guest address to become available in the %s network bridge...", s.NetBridge))

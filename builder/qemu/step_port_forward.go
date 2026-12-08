@@ -30,12 +30,14 @@ func (s *stepPortForward) Run(ctx context.Context, state multistep.StateBag) mul
 		ui.Message("No communicator is set; skipping port forwarding setup.")
 		return multistep.ActionContinue
 	}
-	if s.NetBridge != "" {
-		ui.Message("net_bridge is set; skipping port forwarding setup.")
-		return multistep.ActionContinue
-	}
 
 	commHostPort := config.CommConfig.Comm.Port()
+
+	if s.NetBridge != "" {
+		ui.Message("net_bridge is set, skipping port forwarding setup. Using communicator (SSH, WinRM, etc) port " + fmt.Sprint(commHostPort))
+		state.Put("commHostPort", commHostPort)
+		return multistep.ActionContinue
+	}
 
 	if config.CommConfig.SkipNatMapping {
 		log.Printf("Skipping NAT port forwarding. Using communicator (SSH, WinRM, etc) port %d", commHostPort)
