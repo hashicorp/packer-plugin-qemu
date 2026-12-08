@@ -134,7 +134,8 @@ func (b *Builder) Run(ctx context.Context, ui packersdk.Ui, hook packersdk.Hook)
 		&stepWaitGuestAddress{
 			CommunicatorType: b.config.CommConfig.Comm.Type,
 			NetBridge:        b.config.NetBridge,
-			timeout:          b.config.CommConfig.Comm.SSHTimeout,
+			ssh_timeout:      b.config.CommConfig.Comm.SSHTimeout,
+			winrm_timeout:    b.config.CommConfig.Comm.WinRMTimeout,
 		},
 		&communicator.StepConnect{
 			Config:    &b.config.CommConfig.Comm,

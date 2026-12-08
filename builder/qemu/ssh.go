@@ -27,7 +27,8 @@ func commHost(host string) func(multistep.StateBag) (string, error) {
 func commPort(state multistep.StateBag) (int, error) {
 	commHostPort, ok := state.Get("commHostPort").(int)
 	if !ok {
-		commHostPort = 22
+		config := state.Get("config").(*Config)
+		return config.CommConfig.Comm.Port(), nil
 	}
 	return commHostPort, nil
 }
