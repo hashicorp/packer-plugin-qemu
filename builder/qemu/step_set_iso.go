@@ -38,6 +38,7 @@ func (s *stepSetISO) Run(ctx context.Context, state multistep.StateBag) multiste
 		if err == nil && (res.StatusCode >= 200 && res.StatusCode < 300) {
 			if res.Header.Get("Accept-Ranges") == "bytes" {
 				iso_path = url
+				break
 			}
 		}
 	}
