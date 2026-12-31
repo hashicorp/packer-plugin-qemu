@@ -7,7 +7,10 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"os"
+	"path/filepath"
 
+	urlhelper "github.com/hashicorp/go-getter/v2/helper/url"
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 	"github.com/hashicorp/packer-plugin-sdk/net"
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
@@ -25,6 +28,11 @@ func (s *stepSetISO) Run(ctx context.Context, state multistep.StateBag) multiste
 	iso_path := ""
 
 	for _, url := range s.Url {
+		if path, ok := localISOPath(url); ok {
+			iso_path = path
+			continue
+		}
+
 		req, err := http.NewRequest("HEAD", url, nil)
 		if err != nil {
 			continue
@@ -43,7 +51,7 @@ func (s *stepSetISO) Run(ctx context.Context, state multistep.StateBag) multiste
 	}
 
 	if iso_path == "" {
-		err := fmt.Errorf("No byte serving support. The HTTP server must support Accept-Ranges=bytes")
+		err := fmt.Errorf("No usable ISO found. Local files must exist and the HTTP server must support Accept-Ranges=bytes")
 		state.Put("error", err)
 		ui.Error(err.Error())
 		return multistep.ActionHalt
@@ -55,3 +63,20 @@ func (s *stepSetISO) Run(ctx context.Context, state multistep.StateBag) multiste
 }
 
 func (s *stepSetISO) Cleanup(state multistep.StateBag) {}
+
+// localISOPath returns the absolute path of url when it is a plain path or
+// file:// URL pointing to an existing local file.
+func localISOPath(url string) (string, bool) {
+	u, err := urlhelper.Parse(url)
+	if err != nil || (u.Scheme != "" && u.Scheme != "file") {
+		return "", false
+	}
+	path, err := filepath.Abs(filepath.FromSlash(u.Path))
+	if err != nil {
+		return "", false
+	}
+	if info, err := os.Stat(path); err != nil || info.IsDir() {
+		return "", false
+	}
+	return path, true
+}
