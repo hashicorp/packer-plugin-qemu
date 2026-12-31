@@ -4,6 +4,7 @@ go 1.26.10
 
 require (
 	github.com/digitalocean/go-qemu v0.0.0-20210326154740-ac9e0b687001
+	github.com/hashicorp/go-getter/v2 v2.2.6
 	github.com/hashicorp/go-version v1.6.0
 	github.com/hashicorp/hcl/v2 v2.25.0
 	github.com/hashicorp/packer-plugin-sdk v0.6.13
@@ -78,7 +79,6 @@ require (
 	github.com/hashicorp/go-cleanhttp v0.5.2 // indirect
 	github.com/hashicorp/go-getter/gcs/v2 v2.2.6 // indirect
 	github.com/hashicorp/go-getter/s3/v2 v2.2.6 // indirect
-	github.com/hashicorp/go-getter/v2 v2.2.6 // indirect
 	github.com/hashicorp/go-hclog v1.6.3 // indirect
 	github.com/hashicorp/go-immutable-radix v1.3.1 // indirect
 	github.com/hashicorp/go-multierror v1.1.1 // indirect
